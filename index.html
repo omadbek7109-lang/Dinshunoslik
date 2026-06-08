@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dinshunoslik - Yakuniy test 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        .correct-flash {
+            background-color: #22c55e !important;
+            transition: 0.1s;
+        }
+        .wrong-flash {
+            background-color: #ef4444 !important;
+            transition: 0.1s;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+        .tab-inactive {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-4 px-3">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h1 class="text-xl md:text-2xl font-bold text-white">📚 Dinshunoslik</h1>
+            <p class="text-indigo-200 text-sm">Yakuniy nazorat testlari 2025</p>
+            <p class="text-indigo-300 text-xs mt-1">Dinlar tarixi · Fiqh · Islom · Jahon dinlari</p>
+        </div>
+
+        <!-- Bo'lim Tabs -->
+        <div class="flex flex-wrap gap-2 mb-4 justify-center">
+            <button data-section="0" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-active">1-bo‘lim (1-25)</button>
+            <button data-section="1" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">2-bo‘lim (26-50)</button>
+            <button data-section="2" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">3-bo‘lim (51-75)</button>
+            <button data-section="3" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">4-bo‘lim (76-100)</button>
+            <button data-section="4" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">5-bo‘lim (101-125)</button>
+        </div>
+
+        <!-- Test Card -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-4 text-white">
+                <div class="flex justify-between items-center">
+                    <span class="font-semibold">📋 <span id="section-name">1-bo‘lim</span> — <span id="current-num">1</span> / <span id="total-num">0</span></span>
+                    <span id="score-badge" class="bg-white/20 px-3 py-1 rounded-full text-sm">⭐ 0 to'g'ri</span>
+                </div>
+                <div class="w-full bg-white/30 rounded-full h-2 mt-3">
+                    <div id="progress-bar" class="bg-yellow-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-area" class="p-5 md:p-6 min-h-[380px]">
+                <!-- Dynamic -->
+            </div>
+
+            <div id="feedback" class="px-5 pb-2 text-center text-sm font-medium hidden"></div>
+
+            <div class="px-5 pb-5 flex gap-3">
+                <button id="restart-btn" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-xl transition">🔄 Bo‘limni qayta boshlash</button>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+                <div class="text-5xl mb-2">📊</div>
+                <h2 class="text-2xl font-bold text-gray-800">Test yakunlandi!</h2>
+                <p class="text-gray-500 mt-1">Bo‘lim yakuni</p>
+                <div class="text-5xl font-bold text-purple-600 my-2"><span id="final-score">0</span> / <span id="final-total">0</span></div>
+                <div class="w-full bg-gray-200 rounded-full h-3 mb-3">
+                    <div id="final-bar" class="bg-purple-600 h-3 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="congrats" class="text-sm text-gray-500 mb-4"></p>
+                <button id="modal-restart" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-xl transition w-full">🔄 Bo‘limni qayta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TO'LIQ SAVOLLAR (DINSHUNOSLIK) ====================
+        
+        // 1-bo'lim: 1-25 savollar
+        const section0 = [
+            { text: "Quyidagilardan qaysi biri dinning jamiyatda bajaradigan vazifalaridan emas?", options: ["Tasalli berish, to'ldirish", "Qonuniylashtirish", "Boshqarish", "Qiynash"], correct: "Qiynash" },
+            { text: "O'zining kelib chiqishini o'simliklar yoki hayvonlarning ma'lum bir turlaridan kelib chiqqan deb hisoblovchi eng qadimgi diniy ta'limot qanday nomlanadi?", options: ["Totemizm", "Fetishizm", "Animizm", "Magiya"], correct: "Totemizm" },
+            { text: "Ilk ibtidoiy diniy tasavvurlarda sehrgarlik qanday nomlangan?", options: ["Totemizm", "Fetishizm", "Animizm", "Magiya"], correct: "Magiya" },
+            { text: "Dinning jamiyatdagi vazifalari mazmunini qaysi qatorda noto'g'ri ko'rsatilgan?", options: ["kompensator - tasalli beruvchilik", "integrator - birlashtiruvchilik", "legitimizatsiya - nazorat qiluvchilik", "kommunikativ - bog'lashtiruvchi"], correct: "legitimizatsiya - nazorat qiluvchilik" },
+            { text: "Inson o'zini o'rab turgan muhitda ruhlarning mavjudligiga ishonuvchi eng qadimgi diniy ta'limot qanday nomlanadi?", options: ["Totemizm", "Fetishizm", "Animizm", "Magiya"], correct: "Animizm" },
+            { text: "Politeizm nima?", options: ["Bir nechta xudolarni tan olish", "Bir xudoga ishonganlik", "Allohga ishonmaslik", "Tabiat kuchlariga sig'inish"], correct: "Bir nechta xudolarni tan olish" },
+            { text: "Monoteizmni tasniflashda qaysi dinlar asosiy o'rinda turadi?", options: ["Islom, Xristianlik, Yahudiylik", "Hinduizm, Buddizm, Shintoizm", "Politeizm, Shamanizm, Animizm", "Taoizm, Konfutsiylik, Bahaizm"], correct: "Islom, Xristianlik, Yahudiylik" },
+            { text: "Animizm qanday diniy tasnifga kiradi?", options: ["Ruhlar va tabiat kuchlariga sig'inish", "Yagona ilohiy qudratga ishonish", "Tabiatni yuksak ilohiy holat sifatida tasavvur qilish", "Madaniy-ijtimoiy tizimlarni shakllantirish"], correct: "Ruhlar va tabiat kuchlariga sig'inish" },
+            { text: "Qaysi dinlar tarixan monoteistik asosga ega bo'lishgan?", options: ["Hinduizm", "Xristianlik", "Sintoizm", "Jaynizm"], correct: "Xristianlik" },
+            { text: "Dinning qaysi vazifasi jamiyat a'zolarini -- ijtimoiy kelib chiqishi, mavqei, millati kabi xususiyatlaridan qat'i nazar -- birlashtiruvchi kuch ekanligida namoyon bo'ladi?", options: ["integrative", "kommunikativ", "regulyatorlik", "Legitimlovchilik"], correct: "integrative" },
+            { text: "Adigranta qaysi dinning asosiy muqaddas manbasi?", options: ["Hinduizm", "Iudaizm", "Sikxizm", "Daosizm"], correct: "Sikxizm" },
+            { text: "Yahudiylik dini qaysi davlatda vujudga kelgan?", options: ["Isroil", "Iroq", "Falastin", "Hindiston"], correct: "Falastin" },
+            { text: "Konfutsiy ta'limotida qaysi muammolar asosiy o'rin tutadi?", options: ["Ijtimoiy-axloqiy", "Falsafiy", "Estetik", "Siyosiy"], correct: "Ijtimoiy-axloqiy" },
+            { text: "Konfutsiychilikning asoschisi kim?", options: ["Pan Gu", "Lao Szi", "Kun Szi", "Shan Di"], correct: "Kun Szi" },
+            { text: "Jaynizm qaysi davlatning milliy dinidir?", options: ["Yaponiyaning", "Xitoyning", "Hindistonning", "Mongoliyaning"], correct: "Hindistonning" },
+            { text: "Hinduizm dinidagi oliy xudoni toping?", options: ["Shiva", "Braxma", "Vishnu", "Sinto"], correct: "Braxma" },
+            { text: "Avesto qaysi dinning muqaddas kitobi hisoblanadi?", options: ["Islom", "Xristianlik", "Yahudiylik", "Zardushtiylik"], correct: "Zardushtiylik" },
+            { text: "Zardushtiylikning asosiy ta'limotiga aloqador bo'lmagan javobni toping?", options: ["Ezgu fikr", "Ezgu so'z", "Ezgu amal", "Ezgu niyat"], correct: "Ezgu niyat" },
+            { text: "Quyidagilarning qaysi biri zardushtiylikdagi muqaddas 4 unsurga kirmaydi?", options: ["suv", "olov", "bulut", "havo"], correct: "bulut" },
+            { text: "12 ming qoramol terisiga yozilgan muqaddas kitob?", options: ["Avesto", "Injil", "Tavrot", "Qur'on"], correct: "Avesto" },
+            { text: "Quyidagilardan qaysi biri Hinduizmdagi ilohlardan emas?", options: ["Shiva", "Vishnu", "Braxma", "Sinto"], correct: "Sinto" },
+            { text: "Hindiston aholisining 83 foizi, ya'ni milliardga yaqin kishi qaysi dinga e'tiqod qiladi?", options: ["jaynizm", "sikxizm", "hinduizm", "vedizm"], correct: "hinduizm" },
+            { text: "Qachon Konfutsiylik davlat mafkurasi darajasiga ko'tariladi?", options: ["mil avv. III-II asrlar", "mil avv IV-V asrlar", "mil avv. II-I asrlar", "mil avv. V-IV asrlar"], correct: "mil avv. II-I asrlar" },
+            { text: "Sanskritcha -- shogird ma'nosini anglatuvchi milliy din nomi?", options: ["Sikxizm", "jaynizm", "vedizm", "sintoizm"], correct: "jaynizm" },
+            { text: "Buddaviylik qaysi davlatda vujudga kelgan?", options: ["Xitoy", "Nepal", "Hindiston", "Shri-Lanka"], correct: "Hindiston" }
+        ];
+
+        // 2-bo'lim: 26-50 savollar
+        const section1 = [
+            { text: "Buddaviylik asoschisi Siddxartxa qanday urug'dan chiqqan?", options: ["Maurya", "Shakyamuni", "Ganga", "Ashoka"], correct: "Shakyamuni" },
+            { text: "Buddaviylik ta'limotining asosiy g'oyasi nima?", options: ["Ilohiy hukmronlik", "Hayot - bu azob-uqubat, najot yo'li mavjud", "Inson koinot markazidir", "Xudolarga sig'inish najot yo'lidir"], correct: "Hayot - bu azob-uqubat, najot yo'li mavjud" },
+            { text: "Buddaviylikning muqaddas yozma manbasi qaysi?", options: ["Bhagavad-Gita", "Tripitaka", "Torah", "Avesta"], correct: "Tripitaka" },
+            { text: "Buddaviylikda azob-uqubatlardan qutulish yo'li nima orqali amalga oshiriladi?", options: ["Qurbonlik keltirish orqali", "Sakkiz bosqichli yo'lga amal qilish orqali", "Xayriya ishlari bilan", "Xudolarga ibodat qilish bilan"], correct: "Sakkiz bosqichli yo'lga amal qilish orqali" },
+            { text: "Buddaviylikda Nirvana nima?", options: ["Yangi hayot boshlanishi", "Xudolar huzuriga yetishish", "Qayta tug'ilishdan ozod bo'lish holati", "Uzoq umrlilik holati"], correct: "Qayta tug'ilishdan ozod bo'lish holati" },
+            { text: "Buddaviylik dinida azoblardan qutulish uchun inson qanday holatga erishishi kerak?", options: ["Meditatsiya", "Donolik", "Trishna", "Nirvana"], correct: "Nirvana" },
+            { text: "Buddaviylikda Budda o'tirgan daraxt qanday nomlandi?", options: ["Trishna", "Mayya", "Botxa", "Gautam"], correct: "Botxa" },
+            { text: "Buddaviylik dinida inson erishishi mumkin bo'lgan oliy daraja qanday nomlanadi?", options: ["Nirvana", "Rohib", "Ruhoniy", "Ravvin"], correct: "Nirvana" },
+            { text: "Buddaviylik dinining asoschisi Siddxarta Gautama kim bo'lgan?", options: ["Dehqon", "Cho'pon", "Savdogar", "Shahzoda"], correct: "Shahzoda" },
+            { text: "Xristianlik qaysi hududda vujudga kelgan?", options: ["Arabiston yarimoroli", "Falastin", "Hindiston", "Eron"], correct: "Falastin" },
+            { text: "Iso Masih necha yoshida xochga mixlangan?", options: ["25 yoshida", "30 yoshida", "33 yoshida", "40 yoshida"], correct: "33 yoshida" },
+            { text: "Xristianlikdagi 'Uchlik' (Troitsa) ta'limoti nimani anglatadi?", options: ["Uch payg'ambarni tan olish", "Uch din asoschisi", "Ota, O'g'il, Muqaddas Ruh bir Xudo ekanini", "Uch farishta mavjudligini"], correct: "Ota, O'g'il, Muqaddas Ruh bir Xudo ekanini" },
+            { text: "Xristianlarning muqaddas kitobi qanday nomlanadi?", options: ["Qur'on", "Vedalar", "Bibliya", "Tripitaka"], correct: "Bibliya" },
+            { text: "Bibliya necha qismdan iborat?", options: ["1 qism", "2 qism - Qadimiy va Yangi Ahd", "3 qism", "4 qism"], correct: "2 qism - Qadimiy va Yangi Ahd" },
+            { text: "Xristian cherkovi qachon katolik va pravoslav yo'nalishlariga bo'lindi?", options: ["395-yilda", "622-yilda", "1054-yilda", "1453-yilda"], correct: "1054-yilda" },
+            { text: "Katolik cherkovining diniy markazi qayerda joylashgan?", options: ["Quddus", "Istanbul", "Rim", "London"], correct: "Rim" },
+            { text: "Pravoslav cherkovi markazi qayerda joylashgan edi?", options: ["Rim", "Konstantinopol (Istanbul)", "Afina", "Quddus"], correct: "Konstantinopol (Istanbul)" },
+            { text: "Katoliklikda ruhoniylar uylanishi mumkinmi?", options: ["Ha", "Faqat bir marta", "Yo'q", "Faqat past martabalilarga ruxsat"], correct: "Yo'q" },
+            { text: "Pravoslav e'tiqodida cho'qintirish qanday amalga oshiriladi?", options: ["Boshi suv bilan yuviladi", "Suvga to'liq cho'mish orqali", "Ruhoniy qo'l tekkizadi", "Muqaddas suv sepiladi"], correct: "Suvga to'liq cho'mish orqali" },
+            { text: "Islom so'zi arab tilida qanday ma'noni bildiradi?", options: ["E'tiqod, ishonch", "Bo'ysunish, itoat etish", "Ilohiy nur", "Yaxshilik va poklik"], correct: "Bo'ysunish, itoat etish" },
+            { text: "Muhammad (s.a.v.) qachon tavallud topganlar?", options: ["Milodiy 560-yil", "Milodiy 575-yil", "Milodiy 571-yil", "Milodiy 580-yil"], correct: "Milodiy 571-yil" },
+            { text: "Payg'ambarimiz (s.a.v.)ning onalari kim bo'lgan?", options: ["Halima bint Abu Bakr", "Omina bint Vahb", "Fotima bint Muhammad", "Xadicha bint Xuvaylid"], correct: "Omina bint Vahb" },
+            { text: "Muhammad (s.a.v.)ni kim sut-onalik qilib emizgan?", options: ["Omina bint Vahb", "Halima as-Sa'diyya", "Xadicha bint Xuvaylid", "Ummu Ayman"], correct: "Halima as-Sa'diyya" },
+            { text: "Payg'ambarimiz (s.a.v.)ga birinchi vahiy qaysi suradan nozil bo'lgan?", options: ["Fotiha", "Alaq", "Yasin", "Baqara"], correct: "Alaq" },
+            { text: "'Iqro' ('O'qi') degan so'z bilan boshlangan birinchi vahiyda nimalar haqida aytilgan?", options: ["Qurbonlik va zakot haqida", "Solih amallar haqida", "Yaratilish, bilim va qalam haqida", "Namoz va ro'za haqida"], correct: "Yaratilish, bilim va qalam haqida" }
+        ];
+
+        // 3-bo'lim: 51-75 savollar
+        const section2 = [
+            { text: "Rasulullohga birinchi bo'lib kimlar iymon keltirgan?", options: ["Abu Bakr va Umar", "Xadicha va Ali", "Usmon va Hamza", "Bilol va Zayd"], correct: "Xadicha va Ali" },
+            { text: "Rasululloh (s.a.v.)ning hijratlari qachon sodir bo'lgan?", options: ["Milodiy 620-yilda", "Milodiy 622-yilda", "Milodiy 624-yilda", "Milodiy 630-yilda"], correct: "Milodiy 622-yilda" },
+            { text: "Hijratdan keyin musulmonlar yashagan shaharning nomi?", options: ["Makkai Mukarrama", "Hiro", "Madinai Munavvara", "Toif"], correct: "Madinai Munavvara" },
+            { text: "Islomda 'fiqh' so'zi qanday ma'noni anglatadi?", options: ["Yodlash", "Bilish, tushunish, qonun", "O'qitish", "Fikr yuritish"], correct: "Bilish, tushunish, qonun" },
+            { text: "Islomda nechta asosiy sunniy fiqhiy mazhab mavjud?", options: ["Uchta", "To'rtta", "Besh", "Olti"], correct: "To'rtta" },
+            { text: "Hanafiya mazhabi asoschisi kim?", options: ["Imom Shofe'iy", "Imom Ahmad ibn Hanbal", "Imom Abu Hanifa", "Imom Molik"], correct: "Imom Abu Hanifa" },
+            { text: "Shofe'iya mazhabi asoschisi kim?", options: ["Imom Shofe'iy", "Imom Molik", "Imom Abu Hanifa", "Imom Ahmad ibn Hanbal"], correct: "Imom Shofe'iy" },
+            { text: "Fiqh ilmi rivojida Movarounnahrda mashhur bo'lgan faqihlardan biri kim?", options: ["Imom al-Buxoriy", "Burhoniddin Marg'inoniy", "Imom G'azzoliy", "Ibn Sino"], correct: "Burhoniddin Marg'inoniy" },
+            { text: "'Fiqh' so'zi arab tilida qanday ma'noni anglatadi?", options: ["Bilish, tushunish", "E'tiqod qilish", "Amal qilish", "O'qish"], correct: "Bilish, tushunish" },
+            { text: "Islom huquqining asosiy manbalari qaysilar hisoblanadi?", options: ["Qur'on va Sunnat", "Ijmo' va Qiyas", "Urf-odatlar", "Falsafiy qarashlar"], correct: "Qur'on va Sunnat" },
+            { text: "Islom huquqi (fiqh) o'z rivojlanish jarayonida nechta davrni bosib o'tgan deb ko'rsatilgan?", options: ["6 ta", "5 ta", "7 ta", "4 ta"], correct: "5 ta" },
+            { text: "Fiqh ilmining birinchi bosqichi qaysi davrga to'g'ri keladi?", options: ["Payg'ambarimiz Muhammad (s.a.v.) davrlari", "Mujtahidlar davri", "Sahobalar davri", "Tobeinlar davri"], correct: "Payg'ambarimiz Muhammad (s.a.v.) davrlari" },
+            { text: "Ilk huquqiy maktablar qaysi asrda shakllana boshlagan?", options: ["Hijriy II asrda", "Hijriy I asrda", "Hijriy III asrda", "Hijriy IV asrda"], correct: "Hijriy I asrda" },
+            { text: "Arab jamiyatida Islomdan avval huquqiy nizolarni kimlar hal qilgan?", options: ["Kohinlar va hakamlar", "Amrlar va sarkardalar", "Savdogarlar", "Qozilar"], correct: "Kohinlar va hakamlar" },
+            { text: "Islom dinida ijtimoiy tenglik deganda nimani tushunamiz?", options: ["Insonlarning huquq va erkinliklarda teng bo'lishi", "Boylar ustunligi", "Faqat musulmonlar tengligi", "Fikr erkinligining cheklanishi"], correct: "Insonlarning huquq va erkinliklarda teng bo'lishi" },
+            { text: "'Adolatli bo'lingiz! Zero u taqvoga yaqinroqdir' degan oyat qaysi surada kelgan?", options: ["Moida surasi", "Niso surasi", "Baqara surasi", "Yosin surasi"], correct: "Moida surasi" },
+            { text: "Bag'rikenglik tushunchasi nimani anglatadi?", options: ["Turli millat va din vakillarining tinch, inoq yashashi", "Faqat musulmonlar o'rtasidagi do'stlik", "Diniy da'vat ishlari", "Siyosiy birdamlik"], correct: "Turli millat va din vakillarining tinch, inoq yashashi" },
+            { text: "Islom dini nikohga qanday munosabatda bo'ladi?", options: ["Nikohni muqaddas shartnoma deb biladi", "Uni ijtimoiy majburiyat deb biladi", "Uni faqat urf-odat deb ko'radi", "Nikohni diniy shart deb hisoblamaydi"], correct: "Nikohni muqaddas shartnoma deb biladi" },
+            { text: "Islomda ota-onaga hurmat qanday baholanadi?", options: ["Farzandning eng oliy burchi sifatida", "Faqat ijtimoiy odob sifatida", "Majburiy emas", "Faqat diniy rahbarlarga hurmat zarur"], correct: "Farzandning eng oliy burchi sifatida" },
+            { text: "Islomda ilm va ma'rifatga munosabat qanday?", options: ["Ilm olish har bir musulmon uchun farz", "Faqat erkaklarga majburiy", "Faqat diniy sohada kerak", "Faqat ulamolar uchun zarur"], correct: "Ilm olish har bir musulmon uchun farz" },
+            { text: "Islom qadriyatlarining asosiy manbalari qaysilar hisoblanadi?", options: ["Qur'on, Sunnat, Ijmo' va Qiyos", "Qur'on, hadis va tafsir", "Hadis, fiqh va shariat", "Ijmo', urf va siyosat"], correct: "Qur'on, Sunnat, Ijmo' va Qiyos" },
+            { text: "'Ilm olish har bir musulmon erkak va ayolga farzdir' degan hadis nimani anglatadi?", options: ["Islomda ilm va ma'rifatning barchaga majburiyligini", "Faqat erkaklar ilm olishi kerakligini", "Faqat diniy bilimlar o'rganilishini", "Ilm olish faqat ibodatga tengligini"], correct: "Islomda ilm va ma'rifatning barchaga majburiyligini" },
+            { text: "Qur'onda 'Biladiganlar bilan bilmaydiganlar barobar bo'lurmi?' oyati qaysi surada kelgan?", options: ["Zumar surasi", "Niso surasi", "Baqara surasi", "Rum surasi"], correct: "Zumar surasi" },
+            { text: "IX-XII asrlarda Islom falsafasi va ma'rifatining yuksalishiga hissa qo'shgan allomalar kimlar?", options: ["Forobiy, Ibn Sino, Beruniy, Imom G'azzoliy", "Ahmad Yassaviy, Bahouddin Naqshband, Rumiy", "Imom Buxoriy, Termiziy, Moturidiy", "Mirzo Ulug'bek, Navoiy, Bobur"], correct: "Forobiy, Ibn Sino, Beruniy, Imom G'azzoliy" },
+            { text: "Jadidchilik harakati Islom qadriyatlarini qanday yo'nalishda rivojlantirdi?", options: ["Milliy uyg'onish va ta'lim-ma'rifat g'oyalarini ilgari surdi", "Faqat diniy masalalarda faol bo'ldi", "Siyosiy mustaqillikni rad etdi", "Faqat tasavvufni rivojlantirdi"], correct: "Milliy uyg'onish va ta'lim-ma'rifat g'oyalarini ilgari surdi" }
+        ];
+
+        // 4-bo'lim: 76-100 savollar
+        const section3 = [
+            { text: "Yangi diniy ta'limotlar va sektalar 'Iegovo shohidlari' diniy yo'nalishiga kim asos solgan?", options: ["Bahoulloh", "Jozef Smit", "Charlz Teyz Rassel", "Shavqiy Effendi"], correct: "Charlz Teyz Rassel" },
+            { text: "Iegovo shohidlari e'tiqodiga ko'ra, osmon podshohligiga o'tadigan tanlanganlar soni nechta?", options: ["100 ming", "144 ming", "12 ming", "7 million"], correct: "144 ming" },
+            { text: "'Iegovo shohidlari' tashkilotining bosh qarorgohi qayerda joylashgan?", options: ["London", "Bruklin (AQSh, Nyu-York)", "Istanbul", "Quddus"], correct: "Bruklin (AQSh, Nyu-York)" },
+            { text: "'Bahoiylik' dini asoschisi kim hisoblanadi?", options: ["Bob", "Bahoulloh", "Abdul-Baho", "Shavqiy Effendi"], correct: "Bahoulloh" },
+            { text: "Terrorizmga qarshi xalqaro miqyosda kurash olib boruvchi eng yirik tashkilot qaysi?", options: ["Yevropa Ittifoqi", "BMT", "NATO", "SHHT"], correct: "BMT" },
+            { text: "BMTning 'Global antiterror strategiyasi' qachon qabul qilingan?", options: ["1995-yil", "2000-yil", "2006-yil", "2010-yil"], correct: "2006-yil" },
+            { text: "Terrorizmga qarshi kurashda SHHTning maxsus tuzilmasi nima deb ataladi?", options: ["Mintaqaviy xavfsizlik markazi", "Mintaqaviy antiterror tuzilmasi (RATS)", "Antiekstremistik qo'mita", "Xalqaro xavfsizlik bo'limi"], correct: "Mintaqaviy antiterror tuzilmasi (RATS)" },
+            { text: "O'zbekiston SHHTga qachon a'zo bo'lgan?", options: ["1996-yil", "2001-yil", "2006-yil", "2010-yil"], correct: "2001-yil" },
+            { text: "O'zbekiston hududida SHHTning Mintaqaviy antiterror tuzilmasi (RATS) qaysi shaharda joylashgan?", options: ["Toshkent", "Samarqand", "Buxoro", "Termiz"], correct: "Toshkent" },
+            { text: "Ekstremizm tushunchasi asosan nimani anglatadi?", options: ["Zo'ravonliksiz siyosiy faoliyat", "G'oyaviy keskinlik va zo'ravonlikni targ'ib qilish", "Iqtisodiy islohotlarni qo'llab-quvvatlash", "Diniy bag'rikenglikni kuchaytirish"], correct: "G'oyaviy keskinlik va zo'ravonlikni targ'ib qilish" },
+            { text: "Jahon dinlari quyidagilardan qaysilar?", options: ["Buddizm, Nasroniylik, Islom", "Islom, Yahudiylik, sintoizm", "Nasroniylik, xinduizm, zaroastraizm", "Buddizm, babtizm, fetishizm"], correct: "Buddizm, Nasroniylik, Islom" },
+            { text: "Dinning eng asosiy o'ziga xos xususiyati nima?", options: ["Oxiratga ishonch", "G'ayritabiiy kuchlarga ishonch", "Narigi dunyoga ishonch", "Olamning yaratilganiga ishonch"], correct: "G'ayritabiiy kuchlarga ishonch" },
+            { text: "Jahonda e'tiqod qiluvchilar soni jihatidan eng katta milliy din qaysi?", options: ["Hinduizm", "Yahudiylik", "Sintoizm", "Daostizm"], correct: "Hinduizm" },
+            { text: "Ilohiyot (teologiya)- bu", options: ["Xudo haqidagi ta'limot", "Xudoni olamning shaxssiz birinchi sababchisi deb bilish", "Xudo va tabiatni bir deb qarash", "To'g'ri javob yo'q"], correct: "Xudo haqidagi ta'limot" },
+            { text: "Diniy tasavvurlarni va umuman dinni inkor qiluvchi dunyoqarash shakli qaysi?", options: ["Ateizm", "Panteizm", "Skeptistizm", "Indifferentizm"], correct: "Ateizm" },
+            { text: "Zardushtiylik dini qachon vujudga kelgan?", options: ["Miloddan avvalgi II-I ming yilliklarda", "Milodning IV va III ming yillik o'rtalarida", "Miloddan avvalgi V ming yillikda", "Miloddan avvalgi VI ming yilliklarda"], correct: "Miloddan avvalgi II-I ming yilliklarda" },
+            { text: "Politeistik dinlar qanday din hisoblanadi?", options: ["Ilohiy dinlar", "Yakka xudolik dinlari", "Ko'p xudolik dinlari", "Hozirda mavjud bo'lmagan dinlar"], correct: "Ko'p xudolik dinlari" },
+            { text: "Monoteistik dinlarga qanday dinlar kiradi?", options: ["Yakkaxudolik dinlari", "Ko'pxudolik dinlari", "Urug'-qabila dinlari", "Milliy dinlar"], correct: "Yakkaxudolik dinlari" },
+            { text: "'Budda' so'zining ma'nosi nima?", options: ["Qiyosi yo'q", "Nurlangan", "G'olib", "Ilohiy nur"], correct: "Nurlangan" },
+            { text: "Budda ta'limoti uch qismdan iborat. Ular qaysilar?", options: ["Sansara, karma, meditatsiya", "Axloq, meditatsiya, donolik", "Donolik, karma, sansara", "Sansara, axloq, meditatsiya"], correct: "Axloq, meditatsiya, donolik" },
+            { text: "'Nirvana' so'zining lug'aviy ma'nosi qaysi?", options: ["Poklanish", "Nurlanish", "O'chish, so'nish", "Ilohga aylan"], correct: "O'chish, so'nish" },
+            { text: "Nasroniylik dini qachon vujudga keldi?", options: ["Milodiy 1 asrda", "Mil.avv. 1-asrning oxirida", "Mil.avv. 1-asrning boshida", "Mil.avv. 2-asrda"], correct: "Milodiy 1 asrda" },
+            { text: "Nasroniylikda birinchi 'Butun jahon sabori' qachon chaqirildi?", options: ["324-yilda", "326-yilda", "327-yilda", "325-yilda"], correct: "325-yilda" },
+            { text: "'Katolik' so'zining ma'nosi qaysi javobda to'g'ri ko'rsatilgan?", options: ["Chin e'tiqod cherkovi", "To'g'ri, mustahkam", "Umumiy", "Mustahkam e'tiqod"], correct: "Umumiy" },
+            { text: "Qur'onda nechta sura bor?", options: ["114 ta", "110 ta", "115 ta", "286 ta"], correct: "114 ta" }
+        ];
+
+        // 5-bo'lim: 101-125 savollar
+        const section4 = [
+            { text: "Islom shariati qanday asoslarga tayanadi?", options: ["Qur'on va hadisga", "Payg'ambar va xalifalar ko'rsatmalariga", "Qur'on, hadis, ijmo va qiyosga", "Barcha javoblar to'g'ri"], correct: "Barcha javoblar to'g'ri" },
+            { text: "'Johiliya' so'zi adabiy arab tilida qanday ma'noni beradi?", options: ["Bilmaslik", "Ko'p xudolik", "Do'zax", "Urush"], correct: "Bilmaslik" },
+            { text: "Imom Buxoriyning 'Jome' as Sahih' asarida nechta hadis to'plangan?", options: ["7255 ta", "7275 ta", "7559 ta", "7397 ta"], correct: "7275 ta" },
+            { text: "Hadis ilmidagi 'hadisi qudsiy' atamasiga to'g'ri ta'rif berilgan qatorni toping?", options: ["Muhammad (s.a.v.)ning so'zlari", "Ma'nosi Allohdan, so'zlari payg'ambardan", "Imom Buxoriy to'plamiga kirmagan", "Oddiy hadislardan yuqori"], correct: "Ma'nosi Allohdan, so'zlari payg'ambardan" },
+            { text: "O'rta Osiyoda islom dining qaysi mazhabi keng tarqalgan?", options: ["Molikiya", "Shofi'iyya", "Hanafiya", "Xanbaliya"], correct: "Hanafiya" },
+            { text: "U «Imom al-huda» (hidoyat yo'li imomi) va «Imom al-mutakallimin» (mutakallimlar imomi) kabi nomlar bilan dovruq qozongan alloma kim?", options: ["Imom Termiziy", "Bahouddin Naqshband", "Ahmad Yassaviy", "Imom Moturidiy"], correct: "Imom Moturidiy" },
+            { text: "Islom dinida asosan nechta yo'nalish mavjud va ular qaysilar?", options: ["Uchta: xorijiylik, shialik, sufriylik", "Uchta: sunniylik, shialik, xorijiylik", "Ikkita: sunniylik, shialik", "Ikkita: shialik, xorijiylik"], correct: "Uchta: sunniylik, shialik, xorijiylik" },
+            { text: "Muhaddislar sultoni Ismoil Buxoriy o'zining 'Jome' as-sahih' asariga 7275 ta hadislarni ishonarli hadis sifatida kiritgan. Olim bu hadislarni nechta hadis orasidan tanlab olgan?", options: ["8000 ta", "100 000 ta", "600 000 ta", "9000 yaqin"], correct: "600 000 ta" },
+            { text: "Qur'onni Karimni sharhlashga bag'ishlangan islom ilmi nima deb ataladi?", options: ["Sunna", "Tafsir", "Fiqh", "Siyra"], correct: "Tafsir" },
+            { text: "Islom olamida kim 'Musulmonlar e'tiqodini tuzatuvchi' unvoniga sazovor bo'lgan?", options: ["Burhoniddin Marg'iloniy", "Bahouddin Naqshband", "Imom Buxoriy", "Imom Moturidiy"], correct: "Imom Moturidiy" },
+            { text: "Islom shariati manbalari to'g'ri ko'rsatilgan qatorni toping?", options: ["Qur'on, sunna, ijmo, qiyos", "Qur'on, sunna, fiqh, ijmo", "Qur'on, hadis, ray, qiyos", "Qur'on, ijmo, ray, urf"], correct: "Qur'on, sunna, ijmo, qiyos" },
+            { text: "'Shamoyili Muhammadiya' asarining muallifi kim?", options: ["Imom Buxoriy", "Imom Termiziy", "Imom Moturidiy", "Imom Zamaxshariy"], correct: "Imom Termiziy" },
+            { text: "Musulmonlarning sunniy yo'nalishdagi vakillarining 47% qaysi mazhabga ergashadilar?", options: ["Molikiya", "Xanbaliya", "Hanafiya", "Shofeiy"], correct: "Hanafiya" },
+            { text: "Islom tarixida 'Jorulloh' - Allohning qo'shnisi unvoniga sazovor bo'lgan vatandoshimiz kim?", options: ["Imom Moturidiy", "Imom Termiziy", "Imom Zamahshariy", "Yusuf Hamadoniy"], correct: "Imom Zamahshariy" },
+            { text: "Muhaddis olim Imom Buxoriyning maqbarasi Respublikamizning qaysi viloyatida joylashgan?", options: ["Buxoroda", "Jizzahda", "Samarqandda", "Surxondaryoda"], correct: "Samarqandda" },
+            { text: "Ibtidoiy e'tiqod shakllari to'g'ri ko'rsatilgan qatorni toping?", options: ["Totemizm, animizm, fetishizm, magiya", "Urug'-qabila dinlari, milliy dinlar", "Hinduizm, sikxizm, jaynizm", "Totemizm, fetishizm, daosizm"], correct: "Totemizm, animizm, fetishizm, magiya" },
+            { text: "'Totem' so'zining lug'aviy ma'nosi qaysi?", options: ["Uning urug'i", "Qabila", "O'simlik va hayvon", "Qarindosh"], correct: "Uning urug'i" },
+            { text: "'Fetish' so'zining ma'nosi qaysi?", options: ["Fransuzcha 'fetico' - sehirli", "Fransuzcha 'fetico' - but, sanam", "Yunoncha - sehirli", "Lotincha - sehirli"], correct: "Fransuzcha 'fetico' - but, sanam" },
+            { text: "Qaysi dinlar yakka xudolikka asoslangan dinlar hisoblanadi?", options: ["Buddaviylik, hinduizm, xristianlik", "Islom, buddaviylik, hinduizm", "Islom, yahudiylik, xristianlik", "Islom va xristianlik"], correct: "Islom, yahudiylik, xristianlik" },
+            { text: "'Odamning hayvonot va o'simliklarning muayyan turlariga qarindoshlik aloqasi bor' deb e'tiqod qiluvchi e'tiqod shakli qaysi?", options: ["Fetishizm", "Shomanizm", "Totemizm", "Animizm"], correct: "Totemizm" },
+            { text: "Eng katta musulmonlar jamoasi qaysi davlatda mavjud?", options: ["Pokiston", "Indoneziya", "Bangladesh", "Hindiston"], correct: "Indoneziya" },
+            { text: "Islom tarixida kimlar 'Xulofoi roshidin' — 'To'g'ri yo'ldagi xalifalar' deb nomlanadi?", options: ["Abu Bakr, Umar, Usmon, Ali", "Muhammad ibn Ali, Ali, Hasan, Husan", "Abu Hurayra, Ibn Xanbal", "Umar ibn Abdulaziz, Marvon"], correct: "Abu Bakr, Umar, Usmon, Ali" },
+            { text: "Dinning jamiyatda bajaradigan ijtimoiy, ma'naviy-ruhiy vazifalari nechta?", options: ["3 ta", "4 ta", "5 ta", "6 ta"], correct: "6 ta" },
+            { text: "Hanafiya mazhabining asoschisi kim?", options: ["Muhammad Shayboniy", "No'mon ibn Sobit", "Abdulloh ibn Ma'sud", "Ahmad ibn Hanbal"], correct: "No'mon ibn Sobit" },
+            { text: "Qur'on va hadislarda aniq ko'rsatma bo'lmagan huquqiy masalalarni hal etishda faqih va mujtahidlarning bir hukmga kelishishlariga asoslangan fiqhiy manba qaysi?", options: ["Ijmo'", "Shariat", "Fiqh", "Qiyos"], correct: "Ijmo'" }
+        ];
+
+        const allSections = [section0, section1, section2, section3, section4];
+        const sectionNames = ["1-bo‘lim (1-25)", "2-bo‘lim (26-50)", "3-bo‘lim (51-75)", "4-bo‘lim (76-100)", "5-bo‘lim (101-125)"];
+
+        let currentSection = 0;
+        let shuffledQuestions = [];
+        let userAnswers = [];
+        let currentIndex = 0;
+        let isLocked = false;
+        let totalQuestions = 0;
+
+        // DOM elements
+        const questionArea = document.getElementById('question-area');
+        const currentNumSpan = document.getElementById('current-num');
+        const totalNumSpan = document.getElementById('total-num');
+        const scoreBadge = document.getElementById('score-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const restartBtn = document.getElementById('restart-btn');
+        const feedbackDiv = document.getElementById('feedback');
+        const resultModal = document.getElementById('result-modal');
+        const finalScoreSpan = document.getElementById('final-score');
+        const finalTotalSpan = document.getElementById('final-total');
+        const finalBar = document.getElementById('final-bar');
+        const congratsSpan = document.getElementById('congrats');
+        const modalRestart = document.getElementById('modal-restart');
+        const sectionNameSpan = document.getElementById('section-name');
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleOptions(question) {
+            return shuffleArray([...question.options]);
+        }
+
+        function loadSection(sectionIdx) {
+            currentSection = sectionIdx;
+            const sectionData = allSections[currentSection];
+            shuffledQuestions = shuffleArray([...sectionData]);
+            totalQuestions = shuffledQuestions.length;
+            userAnswers = new Array(totalQuestions).fill(null);
+            currentIndex = 0;
+            isLocked = false;
+            feedbackDiv.classList.add('hidden');
+            sectionNameSpan.innerText = sectionNames[currentSection];
+            renderQuestion();
+            updateStats();
+        }
+
+        function updateStats() {
+            const correctCount = userAnswers.reduce((acc, ans, idx) => {
+                if (ans === null) return acc;
+                return acc + (ans === shuffledQuestions[idx].correct ? 1 : 0);
+            }, 0);
+            scoreBadge.innerHTML = `⭐ ${correctCount} to'g'ri`;
+            const answered = userAnswers.filter(a => a !== null).length;
+            const percent = (answered / totalQuestions) * 100;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function renderQuestion() {
+            if (currentIndex >= totalQuestions) {
+                showResults();
+                return;
+            }
+            const q = shuffledQuestions[currentIndex];
+            const shuffledOpts = shuffleOptions(q);
+            
+            let html = `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm text-purple-500 font-semibold bg-purple-100 px-3 py-1 rounded-full">Savol ${currentIndex+1}/${totalQuestions}</span>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-5 leading-relaxed">${escapeHtml(q.text)}</h2>
+                    <div class="space-y-3">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            shuffledOpts.forEach((opt, idx) => {
+                const isSelected = (userAnswers[currentIndex] === opt);
+                html += `
+                    <button class="option-btn w-full text-left p-3 rounded-xl border-2 ${isSelected ? 'bg-purple-100 border-purple-500' : 'bg-gray-50 border-gray-200 hover:border-purple-300'} flex items-start gap-3" data-value="${escapeHtml(opt)}">
+                        <span class="font-bold text-purple-600 min-w-[30px]">${letters[idx]}.</span>
+                        <span class="flex-1">${escapeHtml(opt)}</span>
+                    </button>
+                `;
+            });
+            
+            html += `</div></div>`;
+            questionArea.innerHTML = html;
+            
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (isLocked) return;
+                    const selected = btn.getAttribute('data-value');
+                    handleAnswer(selected, btn);
+                });
+            });
+            
+            totalNumSpan.innerText = totalQuestions;
+            currentNumSpan.innerText = currentIndex + 1;
+        }
+        
+        function handleAnswer(selected, btnElement) {
+            const currentQ = shuffledQuestions[currentIndex];
+            const isCorrect = (selected === currentQ.correct);
+            
+            userAnswers[currentIndex] = selected;
+            updateStats();
+            
+            isLocked = true;
+            
+            if (isCorrect) {
+                btnElement.classList.add('correct-flash');
+                showFeedback("✅ To‘g‘ri javob!", "text-green-600");
+                setTimeout(() => {
+                    btnElement.classList.remove('correct-flash');
+                    moveToNext();
+                }, 800);
+            } else {
+                btnElement.classList.add('wrong-flash');
+                showFeedback(`❌ Noto‘g‘ri! To‘g‘ri javob: ${currentQ.correct}`, "text-red-600");
+                setTimeout(() => {
+                    btnElement.classList.remove('wrong-flash');
+                    moveToNext();
+                }, 3000);
+            }
+        }
+        
+        function moveToNext() {
+            if (currentIndex + 1 < totalQuestions) {
+                currentIndex++;
+                renderQuestion();
+                isLocked = false;
+                feedbackDiv.classList.add('hidden');
+            } else if (currentIndex + 1 === totalQuestions) {
+                currentIndex++;
+                isLocked = false;
+                feedbackDiv.classList.add('hidden');
+                showResults();
+            } else {
+                isLocked = false;
+            }
+        }
+        
+        function showFeedback(msg, colorClass) {
+            feedbackDiv.innerHTML = `<span class="${colorClass} font-medium">${msg}</span>`;
+            feedbackDiv.classList.remove('hidden');
+        }
+        
+        function showResults() {
+            const correctCount = userAnswers.reduce((acc, ans, idx) => {
+                if (ans === null) return acc;
+                return acc + (ans === shuffledQuestions[idx].correct ? 1 : 0);
+            }, 0);
+            const percent = Math.round((correctCount / totalQuestions) * 100);
+            finalScoreSpan.innerText = correctCount;
+            finalTotalSpan.innerText = totalQuestions;
+            finalBar.style.width = `${percent}%`;
+            
+            if (percent >= 80) congratsSpan.innerHTML = "🎉 Ajoyib! Dinshunoslik fanini mukammal bilasiz!";
+            else if (percent >= 60) congratsSpan.innerHTML = "👍 Yaxshi! Yana bir marta takrorlang.";
+            else congratsSpan.innerHTML = "📚 Qayta o‘rganib, testni takrorlang.";
+            
+            resultModal.classList.remove('hidden');
+        }
+        
+        function restartCurrentSection() {
+            resultModal.classList.add('hidden');
+            loadSection(currentSection);
+        }
+        
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Tab switching
+        document.querySelectorAll('.section-tab').forEach((tab, idx) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.section-tab').forEach(t => {
+                    t.classList.remove('tab-active');
+                    t.classList.add('tab-inactive');
+                });
+                tab.classList.remove('tab-inactive');
+                tab.classList.add('tab-active');
+                loadSection(idx);
+            });
+        });
+        
+        restartBtn.addEventListener('click', restartCurrentSection);
+        modalRestart.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            loadSection(currentSection);
+        });
+        
+        // Start with first section
+        loadSection(0);
+    </script>
+</body>
+</html>
